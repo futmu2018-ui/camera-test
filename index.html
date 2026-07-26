@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Teste Câmera</title>
+    <style>
+        body { text-align: center; padding: 50px; font-family: Arial; background: #000; color: #fff; }
+        button { font-size: 30px; padding: 20px 40px; border-radius: 20px; background: #007aff; color: white; border: none; }
+        #status { margin-top: 30px; font-size: 20px; }
+        video { display: none; }
+    </style>
+</head>
+<body>
+
+    <h1>📱 Teste de Câmera</h1>
+    <p>Clique no botão para iniciar o teste</p>
+    
+    <button onclick="iniciarCamera()">📸 INICIAR CÂMERA</button>
+    
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display: none;"></canvas>
+    
+    <div id="status">⏸️ Câmera desligada</div>
+
+    <script>
+        let stream = null;
+        let intervalo = null;
+        
+        async function iniciarCamera() {
+            try {
+                // Pede permissão para câmera e microfone
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" },
+                    audio: true
+                });
+                
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                video.play();
+                
+                document.getElementById('status').innerHTML = '✅ Câmera ATIVA! <br><small>Ponto VERDE deve aparecer no topo da tela</small>';
+                
+                // Captura frames a cada 3 segundos
+                intervalo = setInterval(() => {
+                    const canvas = document.getElementById('canvas');
+                    const video = document.getElementById('video');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0);
+                    
+                    // Mostra no console (aperte F12 pra ver)
+                    console.log('📸 Frame capturado:', new Date().toLocaleTimeString());
+                }, 3000);
+                
+            } catch (err) {
+                document.getElementById('status').innerHTML = '❌ Erro: ' + err.message;
+                console.log('Erro:', err);
+            }
+        }
+        
+        // Para desligar a câmera (opcional)
+        function pararCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                clearInterval(intervalo);
+                document.getElementById('status').innerHTML = '⏹️ Câmera desligada';
+            }
+        }
+    </script>
+
+</body>
+</html>
